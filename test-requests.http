@@ -1,0 +1,58 @@
+### Requests I used to test the API in WebStorm's HTTP client
+### (start app.js first, then hit the green arrow next to each one)
+
+### Launches
+GET http://localhost:9311/launches
+
+###
+GET http://localhost:9311/launch/101
+
+### Asteroids
+GET http://localhost:9311/asteroids
+
+###
+GET http://localhost:9311/asteroid/2523933
+
+### Dashboard feeds
+GET http://localhost:9311/iss
+
+###
+GET http://localhost:9311/spaceweather
+
+###
+GET http://localhost:9311/apod
+
+### Watchlist: read all
+GET http://localhost:9311/watchitems
+
+### Watchlist: read one
+GET http://localhost:9311/watchitem/1
+
+### Watchlist: create
+POST http://localhost:9311/watchitem
+Content-Type: application/json
+
+{
+  "type": "launch",
+  "refId": 102,
+  "title": "Electron | Rocket Science Rules",
+  "date": "2026-11-05",
+  "detail": "Mahia, New Zealand",
+  "badge": "TBD",
+  "badgeStatus": "warn",
+  "note": ""
+}
+
+### Watchlist: update the note
+PUT http://localhost:9311/watchitem/3
+Content-Type: application/json
+
+{
+  "note": "Bring the camera"
+}
+
+### Watchlist: delete
+DELETE http://localhost:9311/watchitem/2
+
+### Should 404
+GET http://localhost:9311/watchitem/999

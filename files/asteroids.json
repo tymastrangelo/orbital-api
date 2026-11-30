@@ -1,0 +1,32 @@
+[
+  {
+    "asteroidId": 3542519,
+    "name": "2026 RK4",
+    "approachDate": "2026-10-28",
+    "missDistanceKm": 3200000,
+    "minDiameterM": 40,
+    "maxDiameterM": 90,
+    "speedKmh": 48200,
+    "hazardous": false
+  },
+  {
+    "asteroidId": 2523933,
+    "name": "(2019 PD2)",
+    "approachDate": "2026-10-30",
+    "missDistanceKm": 7800000,
+    "minDiameterM": 210,
+    "maxDiameterM": 470,
+    "speedKmh": 71900,
+    "hazardous": true
+  },
+  {
+    "asteroidId": 3612204,
+    "name": "2026 SB1",
+    "approachDate": "2026-11-01",
+    "missDistanceKm": 12100000,
+    "minDiameterM": 15,
+    "maxDiameterM": 30,
+    "speedKmh": 33400,
+    "hazardous": false
+  }
+]

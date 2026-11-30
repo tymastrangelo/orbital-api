@@ -1,0 +1,35 @@
+[
+  {
+    "watchItemId": 1,
+    "type": "launch",
+    "refId": 101,
+    "title": "Falcon 9 | Starlink Group 12-4",
+    "date": "2026-11-02",
+    "detail": "Cape Canaveral SFS, FL",
+    "badge": "Go",
+    "badgeStatus": "good",
+    "note": ""
+  },
+  {
+    "watchItemId": 2,
+    "type": "asteroid",
+    "refId": 2523933,
+    "title": "(2019 PD2) Close Approach",
+    "date": "2026-10-30",
+    "detail": "7.8 million km",
+    "badge": "Hazardous",
+    "badgeStatus": "warn",
+    "note": ""
+  },
+  {
+    "watchItemId": 3,
+    "type": "iss",
+    "refId": null,
+    "title": "ISS Pass Over Elon, NC",
+    "date": "2026-10-31",
+    "detail": "7:42 PM EDT",
+    "badge": "Visible",
+    "badgeStatus": "good",
+    "note": "Go outside the dorm for this one"
+  }
+]

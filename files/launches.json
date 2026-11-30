@@ -1,0 +1,42 @@
+[
+  {
+    "launchId": 101,
+    "rocket": "Falcon 9",
+    "mission": "Starlink Group 12-4",
+    "provider": "SpaceX",
+    "location": "Cape Canaveral SFS, FL",
+    "launchDate": "2026-11-02T18:30:00Z",
+    "status": "go",
+    "currentStage": 2
+  },
+  {
+    "launchId": 102,
+    "rocket": "Electron",
+    "mission": "Rocket Science Rules",
+    "provider": "Rocket Lab",
+    "location": "Mahia, New Zealand",
+    "launchDate": "2026-11-05T03:00:00Z",
+    "status": "tbd",
+    "currentStage": 0
+  },
+  {
+    "launchId": 103,
+    "rocket": "Vulcan Centaur",
+    "mission": "USSF-112",
+    "provider": "ULA",
+    "location": "Cape Canaveral SFS, FL",
+    "launchDate": "2026-11-09T21:45:00Z",
+    "status": "delayed",
+    "currentStage": 0
+  },
+  {
+    "launchId": 104,
+    "rocket": "Falcon Heavy",
+    "mission": "GPS III SV-09",
+    "provider": "SpaceX",
+    "location": "Kennedy Space Center, FL",
+    "launchDate": "2026-11-12T16:10:00Z",
+    "status": "tbd",
+    "currentStage": 0
+  }
+]

@@ -1,0 +1,13 @@
+# systemd user service so the API keeps running on Chronos after I log out
+# copy to ~/.config/systemd/user/orbital-api.service on chronos
+[Unit]
+Description=ORBITAL API (Node/Express on port 9311)
+After=network.target
+
+[Service]
+WorkingDirectory=%h/orbital-api
+ExecStart=/usr/bin/env node app.js
+Restart=always
+
+[Install]
+WantedBy=default.target
