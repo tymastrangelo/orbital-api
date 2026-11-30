@@ -19,8 +19,21 @@ function findWatchItemError(body) {
     if (body.badgeStatus !== undefined && !validBadgeStatuses.includes(body.badgeStatus)) {
         return "badgeStatus must be good, warn, or bad";
     }
-    if (body.date !== undefined && isNaN(Date.parse(body.date))) {
+    // dates are saved as YYYY-MM-DD, Date.parse alone lets junk like "1" through
+    if (body.date !== undefined &&
+        (typeof body.date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(body.date) || isNaN(Date.parse(body.date)))) {
         return "date must be a real date like 2026-11-05";
+    }
+    if (body.title !== undefined && (typeof body.title !== "string" || body.title.trim() === "")) {
+        return "title must be a non-empty string";
+    }
+    for (const field of ["detail", "badge", "note"]) {
+        if (body[field] !== undefined && typeof body[field] !== "string") {
+            return field + " must be a string";
+        }
+    }
+    if (body.refId !== undefined && body.refId !== null && !Number.isInteger(body.refId)) {
+        return "refId must be a whole number or null";
     }
     return null;
 }
