@@ -56,3 +56,20 @@ DELETE http://localhost:9311/watchitem/2
 
 ### Should 404
 GET http://localhost:9311/watchitem/999
+
+### Should 400 (bad id)
+GET http://localhost:9311/launch/abc
+
+### Should 400 (title can't be null)
+PUT http://localhost:9311/watchitem/1
+Content-Type: application/json
+
+{
+  "title": null
+}
+
+### Should 400 (not valid JSON)
+POST http://localhost:9311/watchitem
+Content-Type: application/json
+
+{bad

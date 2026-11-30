@@ -34,8 +34,12 @@ orbital-api/
 ## Technical architecture
 - Stack: Node.js (ES modules, `"type": "module"`), Express 5, `cors`. No database, no test framework yet.
 - Layering, same as the Student REST API from class: **app.js (routes) -> controller -> service -> dao -> JSON file**. Each layer only calls the one below it.
-- Controllers convert `req.params.id` with `Number()`, return 404 `{ "message": "<Thing> not found" }` for unknown ids, 400 for bad bodies, 500 `{ "message": ... }` on exceptions.
-- Watchlist writes go through `writeDataFile` and persist to `files/watchitems.json`. New ids are max existing id + 1.
+- Controllers have no try/catch. Express 5 forwards async errors to the error handler at the bottom of `app.js`, which answers every error in JSON: 400 bad JSON, 404 unknown route, 500 `{ "message": "Something went wrong on the server" }`.
+- `app.param("id")` in `app.js` returns 400 for any id that is not a whole number. Controllers then convert it with `Number()` and return 404 `{ "message": "<Thing> not found" }` for unknown ids.
+- Watchlist writes go through `writeDataFile` and persist to `files/watchitems.json` (temp file + rename). Create/update/delete run one at a time through a queue in `watchItemService.js`, so concurrent requests cannot overwrite each other. New ids are max existing id + 1.
+- Request bodies for POST/PUT are validated in `findWatchItemError` (`watchItemController.js`): non-empty string title, `YYYY-MM-DD` date, string detail/badge/note, integer-or-null refId, allowed type and badgeStatus.
+- Data files are located relative to the source (`daos/orbitalFileAccess.js`), not the working directory.
+- Config via env vars: `PORT` (default 9311) and `ALLOWED_ORIGIN` (CORS origin, default any). There is no authentication and the watchlist is global.
 - Runs locally on `http://localhost:9311`. On Chronos it runs behind an nginx proxy at `http://chronos.cs.elon.edu/USERNAME/api/...`, kept alive by `orbital-api.service`.
 
 ## Endpoints
@@ -44,7 +48,7 @@ GET `/launches`, `/launch/:id`, `/asteroids`, `/asteroid/:id`, `/iss`, `/spacewe
 ## Commands
 - Install: `npm install`
 - Run: `npm start` (or `node app.js`)
-- Test: no automated tests yet. Use `test-requests.http`.
+- Test: no npm test script. Use `test-requests.http` (WebStorm) or the Postman collection `postman/orbital-api.postman_collection.json`.
 
 ## Do
 - Follow the existing controller -> service -> dao layering and naming (`getXListAPI`, `getXAPI`, etc.).
