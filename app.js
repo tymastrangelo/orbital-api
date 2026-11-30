@@ -13,13 +13,24 @@ import {
 
 const myApp = express();
 // my personal port number (9011 is my student API on chronos, so this one uses 9311)
-const port = 9311;
+// PORT can override it, e.g. PORT=9400 node app.js
+const port = process.env.PORT ?? 9311;
 
 // Parses JSON request bodies so req.body works for POST and PUT
 myApp.use(express.json());
 
-// Lets my ORBITAL frontend (different origin) call this API from the browser
-myApp.use(cors());
+// Lets my ORBITAL frontend (different origin) call this API from the browser.
+// Open to any origin by default; set ALLOWED_ORIGIN (e.g. the frontend's URL) to lock it down.
+// There is no login, so anyone who can reach this API can change the watchlist.
+myApp.use(cors(process.env.ALLOWED_ORIGIN ? {origin: process.env.ALLOWED_ORIGIN} : undefined));
+
+// Ids in the URL must be whole numbers like 12. Without this "1e0" counted as 1.
+myApp.param("id", (req, res, next, id) => {
+    if (!/^\d+$/.test(id)) {
+        return res.status(400).json({message: "id must be a whole number"});
+    }
+    next();
+});
 
 // quick check that the server is up
 myApp.get("/", (req, res) => {

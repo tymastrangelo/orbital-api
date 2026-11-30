@@ -1,9 +1,12 @@
 import fs from 'fs/promises';
+import path from 'path';
+import {fileURLToPath} from 'url';
 
 // All the data lives in JSON files in the files folder for now.
 // Same idea as studentFileAccess.js from class, but one pair of functions
 // works for every file so I don't need a separate DAO for each one.
-const filesFolder = "files/";
+// Built from this file's location so the API works no matter which folder it was started from
+const filesFolder = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "files") + path.sep;
 
 export async function readDataFile(fileName) {
     const fileBuffer = await fs.readFile(filesFolder + fileName);
