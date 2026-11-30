@@ -12,5 +12,8 @@ export async function readDataFile(fileName) {
 
 export async function writeDataFile(fileName, data) {
     // null, 2 keeps the file readable if I open it in WebStorm
-    await fs.writeFile(filesFolder + fileName, JSON.stringify(data, null, 2));
+    // write to a temp file then rename, so a crash mid-write can't leave half a JSON file
+    const tempName = filesFolder + fileName + ".tmp";
+    await fs.writeFile(tempName, JSON.stringify(data, null, 2));
+    await fs.rename(tempName, filesFolder + fileName);
 }
