@@ -1,0 +1,965 @@
+{
+  "info": {
+    "name": "ORBITAL API",
+    "description": "Tests for every endpoint of the ORBITAL backend (orbital-api). Set baseUrl to http://localhost:9311 or the Chronos URL.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:9311"
+    }
+  ],
+  "item": [
+    {
+      "name": "Launches",
+      "item": [
+        {
+          "name": "GET /launches",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/launches"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"response is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));",
+                  "const l = pm.response.json();",
+                  "pm.test(\"is a non-empty array\", () => pm.expect(l).to.be.an(\"array\").that.is.not.empty);",
+                  "pm.test(\"each launch has the plan fields\", () => l.forEach(x => pm.expect(x).to.include.keys(\"launchId\",\"rocket\",\"mission\",\"provider\",\"location\",\"launchDate\",\"status\",\"currentStage\")));",
+                  "pm.test(\"sorted soonest first\", () => { for (let i = 1; i < l.length; i++) pm.expect(new Date(l[i-1].launchDate) <= new Date(l[i].launchDate)).to.be.true; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /launch/:id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/launch/101"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"response is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));",
+                  "pm.test(\"launchId is 101\", () => pm.expect(pm.response.json().launchId).to.eql(101));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /launch/:id (not found)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/launch/99999"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"response is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));",
+                  "pm.test(\"message is 'Launch not found'\", () => pm.expect(pm.response.json().message).to.eql(\"Launch not found\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /launch/:id (bad id)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/launch/abc"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"response is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));",
+                  "pm.test(\"message is 'id must be a whole number'\", () => pm.expect(pm.response.json().message).to.eql(\"id must be a whole number\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Asteroids",
+      "item": [
+        {
+          "name": "GET /asteroids",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/asteroids"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"response is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));",
+                  "const l = pm.response.json();",
+                  "pm.test(\"is a non-empty array\", () => pm.expect(l).to.be.an(\"array\").that.is.not.empty);",
+                  "pm.test(\"each asteroid has the plan fields\", () => l.forEach(x => pm.expect(x).to.include.keys(\"asteroidId\",\"name\",\"approachDate\",\"missDistanceKm\",\"minDiameterM\",\"maxDiameterM\",\"speedKmh\",\"hazardous\")));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /asteroid/:id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/asteroid/3542519"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"response is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));",
+                  "pm.test(\"asteroidId matches\", () => pm.expect(pm.response.json().asteroidId).to.eql(3542519));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /asteroid/:id (not found)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/asteroid/99999"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"response is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));",
+                  "pm.test(\"message is 'Asteroid not found'\", () => pm.expect(pm.response.json().message).to.eql(\"Asteroid not found\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /asteroid/:id (bad id)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/asteroid/1e0"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"response is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));",
+                  "pm.test(\"message is 'id must be a whole number'\", () => pm.expect(pm.response.json().message).to.eql(\"id must be a whole number\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Dashboard feeds",
+      "item": [
+        {
+          "name": "GET /iss",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/iss"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"response is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));",
+                  "pm.test(\"is a non-empty object\", () => pm.expect(pm.response.json()).to.be.an(\"object\").that.is.not.empty);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /spaceweather",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/spaceweather"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"response is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));",
+                  "pm.test(\"is a non-empty object\", () => pm.expect(pm.response.json()).to.be.an(\"object\").that.is.not.empty);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /apod",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/apod"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"response is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));",
+                  "pm.test(\"is a non-empty object\", () => pm.expect(pm.response.json()).to.be.an(\"object\").that.is.not.empty);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Watchlist CRUD (run in order)",
+      "item": [
+        {
+          "name": "GET /watchitems",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/watchitems"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"response is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));",
+                  "const l = pm.response.json();",
+                  "pm.test(\"is an array\", () => pm.expect(l).to.be.an(\"array\"));",
+                  "pm.test(\"sorted soonest first\", () => { for (let i = 1; i < l.length; i++) pm.expect(new Date(l[i-1].date) <= new Date(l[i].date)).to.be.true; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /watchitem",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/watchitem",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"launch\",\n  \"refId\": 102,\n  \"title\": \"Electron | Postman Test\",\n  \"date\": \"2026-11-05\",\n  \"detail\": \"Mahia, New Zealand\",\n  \"badge\": \"TBD\",\n  \"badgeStatus\": \"warn\",\n  \"note\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"response is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));",
+                  "const b = pm.response.json();",
+                  "pm.test(\"server assigned an id\", () => pm.expect(b.watchItemId).to.be.a(\"number\"));",
+                  "pm.test(\"fields saved\", () => { pm.expect(b.title).to.eql(\"Electron | Postman Test\"); pm.expect(b.badgeStatus).to.eql(\"warn\"); });",
+                  "pm.collectionVariables.set(\"watchItemId\", b.watchItemId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /watchitem (defaults for optional fields)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/watchitem",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"iss\",\n  \"title\": \"Minimal item\",\n  \"date\": \"2026-12-01\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 201\", () => pm.response.to.have.status(201));",
+                  "const b = pm.response.json();",
+                  "pm.test(\"defaults filled in\", () => { pm.expect(b.refId).to.eql(null); pm.expect(b.detail).to.eql(\"\"); pm.expect(b.badgeStatus).to.eql(\"good\"); });",
+                  "pm.collectionVariables.set(\"defaultsItemId\", b.watchItemId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /watchitem/:id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/watchitem/{{watchItemId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"response is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));",
+                  "pm.test(\"returns the created item\", () => pm.expect(pm.response.json().watchItemId).to.eql(Number(pm.collectionVariables.get(\"watchItemId\"))));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PUT /watchitem/:id (only the note)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/watchitem/{{watchItemId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"note\": \"Bring the camera\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"response is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));",
+                  "const b = pm.response.json();",
+                  "pm.test(\"note changed\", () => pm.expect(b.note).to.eql(\"Bring the camera\"));",
+                  "pm.test(\"other fields kept\", () => { pm.expect(b.title).to.eql(\"Electron | Postman Test\"); pm.expect(b.refId).to.eql(102); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "DELETE /watchitem/:id",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/watchitem/{{watchItemId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"response is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));",
+                  "pm.test(\"returns the deleted id\", () => pm.expect(pm.response.json()).to.eql(Number(pm.collectionVariables.get(\"watchItemId\"))));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /watchitem/:id (after delete)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/watchitem/{{watchItemId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"response is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));",
+                  "pm.test(\"message is 'Watch item not found'\", () => pm.expect(pm.response.json().message).to.eql(\"Watch item not found\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "DELETE /watchitem/:id (clean up defaults item)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/watchitem/{{defaultsItemId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Watchlist errors",
+      "item": [
+        {
+          "name": "GET /watchitem/:id (not found)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/watchitem/99999"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"response is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));",
+                  "pm.test(\"message is 'Watch item not found'\", () => pm.expect(pm.response.json().message).to.eql(\"Watch item not found\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PUT /watchitem/:id (not found)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/watchitem/99999",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"note\": \"x\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"response is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));",
+                  "pm.test(\"message is 'Watch item not found'\", () => pm.expect(pm.response.json().message).to.eql(\"Watch item not found\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "DELETE /watchitem/:id (not found)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/watchitem/99999"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"response is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));",
+                  "pm.test(\"message is 'Watch item not found'\", () => pm.expect(pm.response.json().message).to.eql(\"Watch item not found\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST missing required fields",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/watchitem",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"note\": \"no title\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"response is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));",
+                  "pm.test(\"message is 'type, title, and date are required'\", () => pm.expect(pm.response.json().message).to.eql(\"type, title, and date are required\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST bad type",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/watchitem",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"comet\",\n  \"refId\": 102,\n  \"title\": \"Electron | Postman Test\",\n  \"date\": \"2026-11-05\",\n  \"detail\": \"Mahia, New Zealand\",\n  \"badge\": \"TBD\",\n  \"badgeStatus\": \"warn\",\n  \"note\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"response is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));",
+                  "pm.test(\"message is 'type must be launch, asteroid, or iss'\", () => pm.expect(pm.response.json().message).to.eql(\"type must be launch, asteroid, or iss\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST bad badgeStatus",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/watchitem",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"launch\",\n  \"refId\": 102,\n  \"title\": \"Electron | Postman Test\",\n  \"date\": \"2026-11-05\",\n  \"detail\": \"Mahia, New Zealand\",\n  \"badge\": \"TBD\",\n  \"badgeStatus\": \"purple\",\n  \"note\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"response is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));",
+                  "pm.test(\"message is 'badgeStatus must be good, warn, or bad'\", () => pm.expect(pm.response.json().message).to.eql(\"badgeStatus must be good, warn, or bad\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST bad date",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/watchitem",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"launch\",\n  \"refId\": 102,\n  \"title\": \"Electron | Postman Test\",\n  \"date\": \"1\",\n  \"detail\": \"Mahia, New Zealand\",\n  \"badge\": \"TBD\",\n  \"badgeStatus\": \"warn\",\n  \"note\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"response is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));",
+                  "pm.test(\"message is 'date must be a real date like 2026-11-05'\", () => pm.expect(pm.response.json().message).to.eql(\"date must be a real date like 2026-11-05\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST title not a string",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/watchitem",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"launch\",\n  \"refId\": 102,\n  \"title\": 123,\n  \"date\": \"2026-11-05\",\n  \"detail\": \"Mahia, New Zealand\",\n  \"badge\": \"TBD\",\n  \"badgeStatus\": \"warn\",\n  \"note\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"response is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));",
+                  "pm.test(\"message is 'title must be a non-empty string'\", () => pm.expect(pm.response.json().message).to.eql(\"title must be a non-empty string\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST refId not a whole number",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/watchitem",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"launch\",\n  \"refId\": \"abc\",\n  \"title\": \"Electron | Postman Test\",\n  \"date\": \"2026-11-05\",\n  \"detail\": \"Mahia, New Zealand\",\n  \"badge\": \"TBD\",\n  \"badgeStatus\": \"warn\",\n  \"note\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"response is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));",
+                  "pm.test(\"message is 'refId must be a whole number or null'\", () => pm.expect(pm.response.json().message).to.eql(\"refId must be a whole number or null\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PUT title null",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/watchitem/1",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"response is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));",
+                  "pm.test(\"message is 'title must be a non-empty string'\", () => pm.expect(pm.response.json().message).to.eql(\"title must be a non-empty string\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PUT note not a string",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/watchitem/1",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"note\": 5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"response is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));",
+                  "pm.test(\"message is 'note must be a string'\", () => pm.expect(pm.response.json().message).to.eql(\"note must be a string\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PUT bad id",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/watchitem/abc",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"note\": \"x\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"response is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));",
+                  "pm.test(\"message is 'id must be a whole number'\", () => pm.expect(pm.response.json().message).to.eql(\"id must be a whole number\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST malformed JSON",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/watchitem",
+            "body": {
+              "mode": "raw",
+              "raw": "{bad",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"response is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));",
+                  "pm.test(\"message is 'Request body is not valid JSON'\", () => pm.expect(pm.response.json().message).to.eql(\"Request body is not valid JSON\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Other",
+      "item": [
+        {
+          "name": "GET / (health check)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"says it is running\", () => pm.expect(pm.response.text()).to.include(\"ORBITAL API is running\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET unknown route",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/nope"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"response is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));",
+                  "pm.test(\"message is 'Route not found'\", () => pm.expect(pm.response.json().message).to.eql(\"Route not found\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
