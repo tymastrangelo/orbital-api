@@ -46,6 +46,23 @@ myApp.post("/watchitem", createWatchItemAPI)
 myApp.put("/watchitem/:id", updateWatchItemAPI)
 myApp.delete("/watchitem/:id", deleteWatchItemAPI)
 
+// Anything that didn't match a route above gets a JSON 404 instead of Express's HTML page
+myApp.use((req, res) => {
+    res.status(404).json({message: "Route not found"});
+});
+
+// Catches errors from the routes and from express.json (bad JSON bodies) and always answers in JSON
+myApp.use((error, req, res, next) => {
+    if (error.type === "entity.parse.failed") {
+        return res.status(400).json({message: "Request body is not valid JSON"});
+    }
+    if (error.type === "entity.too.large") {
+        return res.status(413).json({message: "Request body is too large"});
+    }
+    console.error(error);
+    res.status(500).json({message: "Something went wrong on the server"});
+});
+
 myApp.listen(port, onServerStartup)
     .on('error', (error) => {
         console.error(error);

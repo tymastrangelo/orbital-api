@@ -39,26 +39,15 @@ function findWatchItemError(body) {
 }
 
 async function getWatchItemListAPI(req, res) {
-    try {
-        const watchItemList = await getAllWatchItems();
-        res.json(watchItemList);
-    } catch (error) {
-        console.error(error);
-        res.status(500).json({message: "Could not load watchlist"});
-    }
+    res.json(await getAllWatchItems());
 }
 
 async function getWatchItemAPI(req, res) {
-    try {
-        const item = await getWatchItem(Number(req.params.id));
-        if (!item) {
-            return res.status(404).json({message: "Watch item not found"});
-        }
-        res.json(item);
-    } catch (error) {
-        console.error(error);
-        res.status(500).json({message: "Could not load watch item"});
+    const item = await getWatchItem(Number(req.params.id));
+    if (!item) {
+        return res.status(404).json({message: "Watch item not found"});
     }
+    res.json(item);
 }
 
 async function createWatchItemAPI(req, res) {
@@ -73,23 +62,18 @@ async function createWatchItemAPI(req, res) {
         return res.status(400).json({message: error});
     }
 
-    try {
-        // fill in defaults for anything optional that wasn't sent
-        const newItem = await createWatchItem(
-            type,
-            refId ?? null,
-            title,
-            date,
-            detail ?? "",
-            badge ?? "",
-            badgeStatus ?? "good",
-            note ?? ""
-        );
-        res.status(201).json(newItem);
-    } catch (error) {
-        console.error(error);
-        res.status(500).json({message: "Could not create watch item"});
-    }
+    // fill in defaults for anything optional that wasn't sent
+    const newItem = await createWatchItem(
+        type,
+        refId ?? null,
+        title,
+        date,
+        detail ?? "",
+        badge ?? "",
+        badgeStatus ?? "good",
+        note ?? ""
+    );
+    res.status(201).json(newItem);
 }
 
 async function updateWatchItemAPI(req, res) {
@@ -99,30 +83,20 @@ async function updateWatchItemAPI(req, res) {
         return res.status(400).json({message: error});
     }
 
-    try {
-        const item = await updateWatchItem(Number(req.params.id), body);
-        if (!item) {
-            return res.status(404).json({message: "Watch item not found"});
-        }
-        res.json(item);
-    } catch (error) {
-        console.error(error);
-        res.status(500).json({message: "Could not update watch item"});
+    const item = await updateWatchItem(Number(req.params.id), body);
+    if (!item) {
+        return res.status(404).json({message: "Watch item not found"});
     }
+    res.json(item);
 }
 
 async function deleteWatchItemAPI(req, res) {
-    try {
-        const deletedId = await deleteWatchItem(Number(req.params.id));
-        if (deletedId === undefined) {
-            return res.status(404).json({message: "Watch item not found"});
-        }
-        // my API plan says DELETE sends back just the id that was removed
-        res.json(deletedId);
-    } catch (error) {
-        console.error(error);
-        res.status(500).json({message: "Could not delete watch item"});
+    const deletedId = await deleteWatchItem(Number(req.params.id));
+    if (deletedId === undefined) {
+        return res.status(404).json({message: "Watch item not found"});
     }
+    // my API plan says DELETE sends back just the id that was removed
+    res.json(deletedId);
 }
 
 export {
