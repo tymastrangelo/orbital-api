@@ -40,7 +40,7 @@ orbital-api/
 - Request bodies for POST/PUT are validated in `findWatchItemError` (`watchItemController.js`): non-empty string title, `YYYY-MM-DD` date, string detail/badge/note, integer-or-null refId, allowed type and badgeStatus.
 - Data files are located relative to the source (`daos/orbitalFileAccess.js`), not the working directory.
 - Config via env vars: `PORT` (default 9311) and `ALLOWED_ORIGIN` (CORS origin, default any). There is no authentication and the watchlist is global.
-- Runs locally on `http://localhost:9311`. On Chronos it runs behind an nginx proxy at `http://chronos.cs.elon.edu/USERNAME/api/...`, kept alive by `orbital-api.service`.
+- Runs locally on `http://localhost:9311`. On Chronos it runs behind an nginx proxy at `http://chronos.cs.elon.edu/tmastrangelo/api/...`, kept alive by `orbital-api.service`. nginx forwards that path to port **9011**, so on Chronos the service must run with `PORT=9011` (systemd override `orbital-api.service.d/port.conf`). nginx strips the `/tmastrangelo/api` prefix, so the app's routes stay `/launches`, etc.
 
 ## Endpoints
 GET `/launches`, `/launch/:id`, `/asteroids`, `/asteroid/:id`, `/iss`, `/spaceweather`, `/apod`, `/watchitems`, `/watchitem/:id`; POST `/watchitem`; PUT `/watchitem/:id`; DELETE `/watchitem/:id`.

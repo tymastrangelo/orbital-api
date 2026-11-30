@@ -1,11 +1,11 @@
 # ORBITAL API: Automated Test Report
 
 - **Collection:** `postman/orbital-api.postman_collection.json` (ORBITAL API)
-- **Runner:** newman (Postman CLI runner), run against the API on `http://localhost:9311`
+- **Runner:** newman (Postman CLI runner)
 - **Date:** 2026-11-30
-- **Note:** run against a throwaway copy of the code so `files/watchitems.json` was not changed. This is a local run, not Chronos.
+- **Runs:** (1) locally on `http://localhost:9311` against a throwaway copy of the code, (2) on **Chronos** at `http://chronos.cs.elon.edu/tmastrangelo/api`
 
-## Result: PASS
+## Result: PASS on both (identical numbers)
 
 | | Executed | Failed |
 |---|---|---|
@@ -13,7 +13,15 @@
 | Test scripts | 34 | 0 |
 | Assertions | 104 | 0 |
 
-Total run time 362 ms, average response 1 ms.
+| Run | Duration | Avg response |
+|---|---|---|
+| Local | 362 ms | 1 ms |
+| Chronos (through nginx) | 997 ms | 7 ms |
+
+### Chronos deployment notes
+- The first Chronos runs returned 502 for every request. Cause: the nginx rule for `/tmastrangelo/api` proxies to port **9011**, but the API was listening on 9311. Not an API bug.
+- Fix: a systemd override (`~/.config/systemd/user/orbital-api.service.d/port.conf`, `Environment=PORT=9011`) so the service listens on 9011. After the restart `/nope` returned the JSON 404 through nginx and all 34 requests passed.
+- The Chronos copy was also an old deploy (Nov 8); it was replaced with a fresh clone of this repo.
 
 ## Coverage
 
@@ -34,5 +42,4 @@ All 12 endpoints from `API_PLAN.md` are covered. Every response is also checked 
 - `1e0` and other odd ids being accepted
 
 ## Not covered
-- Chronos: the run has not yet been repeated against the deployed API (set the collection variable `baseUrl` to the Chronos URL).
 - Concurrent writes (checked separately by hand with 20 simultaneous POSTs, none lost).
