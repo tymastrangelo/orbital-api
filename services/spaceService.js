@@ -1,18 +1,25 @@
 import {readDataFile} from "../daos/orbitalFileAccess.js";
+import {todayUtc, thisHourUtc} from "./freshDates.js";
 
 // The single-object feeds on the dashboard (ISS, space weather, APOD).
 // None of these are lists so they each just return one object.
 
 async function getIssLocation() {
-    return await readDataFile("iss.json");
+    const iss = await readDataFile("iss.json");
+    iss.timestamp = thisHourUtc();
+    return iss;
 }
 
 async function getSpaceWeather() {
-    return await readDataFile("spaceweather.json");
+    const weather = await readDataFile("spaceweather.json");
+    weather.updated = thisHourUtc();
+    return weather;
 }
 
 async function getApod() {
-    return await readDataFile("apod.json");
+    const apod = await readDataFile("apod.json");
+    apod.date = todayUtc();
+    return apod;
 }
 
 export {
