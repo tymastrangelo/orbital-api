@@ -23,6 +23,9 @@
 - Fix: a systemd override (`~/.config/systemd/user/orbital-api.service.d/port.conf`, `Environment=PORT=9011`) so the service listens on 9011. After the restart `/nope` returned the JSON 404 through nginx and all 34 requests passed.
 - The Chronos copy was also an old deploy (Nov 8); it was replaced with a fresh clone of this repo.
 
+## Update: live feeds (2026-12-02)
+The read-only endpoints now use real upstream APIs with the sample files as fallback. The Postman collection no longer hard-codes ids 101 / 3542519: the list requests store the first id in collection variables (`launchId`, `asteroidId`) and the by-id requests use them. Re-run against a scratch copy: 34 requests, 104 assertions, 0 failures both with live data and with every upstream forced to fail (fallback to sample files).
+
 ## Coverage
 
 | Folder | Requests | What is checked |
